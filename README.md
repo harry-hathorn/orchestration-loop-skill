@@ -37,14 +37,14 @@ You keep the anti-drift property of one-task-per-session (no context builds up a
      │   PHASE 2: PLAN      │      │  PROMPT_plan.md │
      │   ./loop.sh plan     │◄────►│                 │
      │                      │      │  AGENTS.md      │
-     │  Groups work into    │      └─────────────────┘
-     │  batches of 3 to 5   │
+     │  Skeleton, then      │      └─────────────────┘
+     │  deepen per batch    │
      └──────────┬───────────┘
                 │
                 ▼
        ┌────────────────────┐
-       │ IMPLEMENTATION_    │  the planner groups checkboxes
-       │ PLAN.md            │  into batches of 3 to 5
+       │ IMPLEMENTATION_    │  skeleton of all batches, then
+       │ PLAN.md            │  one deepen pass per batch
        └────────┬───────────┘
                 │
                 ▼
@@ -77,6 +77,8 @@ You keep the anti-drift property of one-task-per-session (no context builds up a
    └───────┘        └─────────┘
 ```
 
+Planning runs in **two tiers**: iteration 1 lays down a whole-system skeleton of every batch (box titles + dependency order), held in one context for global coherence; then one iteration per batch **deepens** its boxes to full stable detail — acceptance criteria, intended type/signature contracts, spec excerpts, and test patterns. Volatile detail (current file contents and signatures) is deliberately left for the build orchestrator to snapshot at execution time, so detail written for late batches never goes stale as earlier batches reshape the code.
+
 Each loop iteration is one orchestrator with fresh context. It picks one batch, researches it, fans the boxes out to fresh sub-agents one at a time, validates the result, and exits. The next loop restarts a fresh orchestrator for the next batch. The plan file on disk is the shared state between iterations.
 
 ### Diagram (Mermaid)
@@ -93,7 +95,7 @@ flowchart TB
         plan_cmd["./loop.sh plan"]
         prompt_plan["PROMPT_plan.md"]
         agents1["AGENTS.md"]
-        impl_plan["IMPLEMENTATION_PLAN.md<br/>checkboxes grouped into batches"]
+        impl_plan["IMPLEMENTATION_PLAN.md<br/>skeleton, then deepen per batch"]
 
         prompt_plan -.->|loaded each iteration| plan_cmd
         agents1 -.->|loaded each iteration| plan_cmd
@@ -178,7 +180,7 @@ project-root/
 
 | Command | Mode | Purpose |
 |---|---|---|
-| `./loop.sh plan` | Planning | Gap analysis, groups work into batches |
+| `./loop.sh plan` | Planning | Skeleton of all batches, then one deepen pass per batch |
 | `./loop.sh plan 5` | Planning | Max 5 iterations |
 | `./loop.sh` | Building | Builds one batch per iteration |
 | `./loop.sh 20` | Building | Max 20 iterations |
@@ -190,7 +192,7 @@ project-root/
 | `init_orchestration.sh` | Copies template files with placeholders | Script |
 | Phase 1 (Define) | Bidirectional conversation to produce specs, configure AGENTS.md, set project goal | You + AI (via skill) |
 | Review | Read specs, AGENTS.md, PROMPT_plan.md, refine if needed | You |
-| Phase 2 (Plan) | Generates a batched `IMPLEMENTATION_PLAN.md` from specs | `./loop.sh plan` |
+| Phase 2 (Plan) | Two tiers: a whole-system skeleton, then one deepen pass per batch | `./loop.sh plan` |
 | Phase 3 (Build) | One orchestrator per batch; each box built by a fresh sub-agent and committed | `./loop.sh` |
 
 ## Key Principles

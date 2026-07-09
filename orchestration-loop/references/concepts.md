@@ -74,7 +74,40 @@ writes. This is the single biggest determinant of whether the design pays off:
   directly, skipping exploration.
 
 The orchestrator's research pass exists to *produce these briefs*. If the research doesn't end up in the
-briefs, the research was wasted.
+briefs, the research was wasted. Most of a brief's stable content is now produced up front by the plan's
+deepen tier (see [Two-tier planning](#two-tier-planning--stable-vs-volatile-detail) below); the
+orchestrator's job is to carry that through and add the live snapshot.
+
+## Two-tier planning & stable vs volatile detail
+
+The plan loop runs in two tiers, for the same reason the rest of the design is split: spend cheap thinking
+early to save expensive building later.
+
+- **Tier 1 — skeleton (one iteration, whole system).** A fresh-context pass lays down every batch's
+  structure — themes, dependency order, shared surfaces, box titles — in a single context. Holding the
+  whole system at once is what keeps cross-batch decisions coherent (where the error/Result spine lives,
+  which DTO is shared, how the dependency chain orders). Boxes stay at title level (`Detail: skeleton`).
+- **Tier 2 — deepen (one iteration per batch).** Each subsequent iteration takes ONE batch and spends its
+  full context budget expanding those 3–5 boxes to rich detail: acceptance criteria, intended
+  type/signature contracts, spec excerpts, the test pattern to mirror (`Detail: full`). Hyper-focus per
+  batch is the point — instead of spreading one iteration's budget across every batch (shallow
+  everywhere), each batch gets a dedicated deep pass.
+
+The detail produced here is exactly what a brief needs, so the orchestrator's research pass shrinks to
+verifying and snapshotting rather than writing briefs from scratch.
+
+**Stable vs volatile — why this doesn't go stale.** Detailing every batch up front would be wasteful if it
+went stale: by the time batch 6 runs, batches 1–5 have reshaped the code. The split that prevents this:
+
+- **Stable detail** (acceptance criteria, intended contracts, spec excerpts, test patterns, dependency
+  wiring) derives from specs, which do not change during build. Safe to write up front for every batch.
+- **Volatile detail** (current file contents, current signatures) changes as earlier batches land. The
+  plan deliberately omits it — the orchestrator snapshots it at execution time (its step-2 research). A
+  box carries `snapshot: orchestrator` to mark "filled later."
+
+So the plan front-loads the richness that is durable and leaves the snapshot to the moment it is accurate.
+A late batch's plan stays correct even after the code beneath it has moved, because it describes the
+intended contract, not the current contents.
 
 ## Fail-fast on stuck boxes
 

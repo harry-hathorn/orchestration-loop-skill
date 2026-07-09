@@ -26,20 +26,25 @@ unchecked boxes AND whose `Depends on:` batches are all complete. That is your b
 boxes across batches; do NOT jump ahead.
 
 ### 2. RESEARCH — One pass for the whole batch
-Study the specs and code relevant to the ENTIRE batch in ONE pass — do not re-research per box. Use
-sub-agents to fan out the reading (specs, existing modules, DTOs/types, conventions). From this, build a
-per-box **BRIEF** for each box. A brief must contain, at minimum:
+Each box arrives from the plan already detailed with **stable** intent: its `accept:` criteria, intended
+`contract:` (the target type/signature shape), `spec:` excerpt, and `test:` pattern to mirror. Study the
+code relevant to the ENTIRE batch in ONE pass — do not re-research per box. Use sub-agents to fan out the
+reading (the batch's modules, DTOs/types, conventions). For each box, build a **BRIEF** by carrying the
+plan's stable detail through and adding the **volatile** parts the plan deliberately left for you (marked
+`snapshot: orchestrator`):
 
-- The exact checkbox text and its `accept:` criteria
-- Target file paths + their current relevant content (paste it — the sub-agent should not have to hunt)
-- Exact type/signature shapes the box must produce or consume
-- The relevant spec excerpt
-- The test/fixture pattern to mirror (point at an existing test file to copy its style)
+- The plan's checkbox text, `accept:`, `contract:`, `spec:`, `test:` (carry these through unchanged)
+- Target file paths + their **current** relevant content (paste it — the sub-agent should not have to
+  hunt; this is the snapshot the plan omitted)
+- The **current** type/signature shapes the box must produce or consume, **reconciled against the box's
+  intended `contract:`** — if live code has drifted from the contract (earlier batches reshaped it), note
+  the gap so the sub-agent targets the right shape, not a stale one
 - The validation commands to run
 
 **Brief quality is the linchpin.** A sub-agent gets only what you put in its prompt. A thin brief → the
 sub-agent re-explores everything → no savings and worse quality. A rich brief → the sub-agent implements
-directly.
+directly. The plan already did the stable half; your job is to snapshot the live code, reconcile it against
+each box's contract, and hand the sub-agent a complete brief.
 
 ### 3. DISPATCH — One sub-agent per box, sequentially
 For each box in the batch, in dependency order, ONE AT A TIME:

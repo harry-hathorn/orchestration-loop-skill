@@ -72,7 +72,8 @@ discuss them. By the end of the conversation, all files should be populated and 
 
 After the conversation and user review, they run the loops themselves in their terminal:
 
-- `./loop.sh plan` — AI generates a **batched** `IMPLEMENTATION_PLAN.md` autonomously
+- `./loop.sh plan` — AI generates a **batched** `IMPLEMENTATION_PLAN.md` in **two tiers**: a whole-system
+  skeleton, then one hyper-focused deepen pass per batch
 - `./loop.sh` — AI builds the plan one batch per iteration, autonomously
 
 ## Phase 1: The Bidirectional Conversation (What You Do)
@@ -142,8 +143,10 @@ Coach the user (and write specs that imply) batches with these properties:
   iteration. If a cluster is too big (>5 boxes), split it along the cleanest dependency seam.
 
 You don't write the plan yourself (the planner does), but specs that naturally decompose into well-sized,
-cohesive batches make the whole loop efficient. If a topic looks like it'll produce one giant batch,
-surface that and split the spec.
+cohesive batches make the whole loop efficient. The planner runs in **two tiers** — a whole-system skeleton
+pass, then one deepen pass per batch that expands that batch's boxes to full stable detail (acceptance
+criteria, intended contracts, spec excerpts, test patterns) — so clean batch boundaries make each deepen
+pass pay off. If a topic looks like it'll produce one giant batch, surface that and split the spec.
 
 ### Step 6: Configure AGENTS.md
 
@@ -195,9 +198,11 @@ This is expected and good. Each round of refinement improves the foundation.
 
 For reference only — you do NOT execute these phases:
 
-**Phase 2: Planning (`./loop.sh plan`)** — the user runs this in their terminal. A fresh-context AI
-studies specs + existing code, does gap analysis, and creates a **batched** `IMPLEMENTATION_PLAN.md`
-(checkboxes grouped into `## Batch BN` clusters of 3–5, dependency-ordered). Usually 1–2 iterations.
+**Phase 2: Planning (`./loop.sh plan`)** — the user runs this in their terminal. A fresh-context AI runs
+**two tiers**: iteration 1 studies specs + existing code, does gap analysis, and lays down a **batched**
+skeleton (`## Batch BN` clusters of 3–5, dependency-ordered, boxes at title level); then one iteration per
+batch deepens its boxes to full stable detail (acceptance criteria, intended contracts, spec excerpts,
+test patterns). Roughly 1 + (number of batches) iterations.
 
 **Phase 3: Building (`./loop.sh`)** — the user runs this in their terminal. Each iteration is an
 orchestrator: settle the tree, pick the next batch, research once, dispatch one fresh-context sub-agent
